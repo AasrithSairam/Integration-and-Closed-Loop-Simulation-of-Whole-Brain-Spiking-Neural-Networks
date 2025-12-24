@@ -1,0 +1,108 @@
+<mujoco model="detailed_rodent_scenic">
+  <compiler angle="degree" coordinate="local" inertiafromgeom="true" />
+  <option integrator="RK4" timestep="0.01"/>
+
+  <!-- Asset section for textures, materials, AND skybox definition -->
+  <asset>
+    <!-- Define the texture image files -->
+    <texture name="tex_grass" type="2d" file="grass.png"/>
+    <texture name="tex_sky" type="skybox" file="night_sky.png" /> 
+    <!-- Simplified skybox texture definition -->
+
+    <!-- Define materials that use these textures -->
+    <material name="mat_grass" texture="tex_grass" texrepeat="10 10" texuniform="true" reflectance="0.1"/>
+    <!-- Material for skybox is usually simple -->
+    <material name="mat_sky" texture="tex_sky" specular="0" shininess="0" reflectance="0" emission="0.5"/> 
+    <!-- Added slight emission to make skybox brighter -->
+  </asset>
+
+  <default>
+    <joint armature="0.01" damping="1" limited="true"/>
+    <geom conaffinity="0" condim="3" density="500" friction="1 0.5 0.5" margin="0.001" rgba="0.8 0.8 0.8 1"/>
+  </default>
+
+  <!-- Visual section defines rendering options -->
+  <visual>
+    <headlight ambient=".4 .4 .4" diffuse=".8 .8 .8" specular="0.1 0.1 0.1"/>
+    <map znear=".01"/>
+    <!-- FIX: The skybox itself is enabled here using the texture defined in <asset> -->
+    <quality shadowsize="2048"/> <!-- Optional: Improve shadow quality -->
+  </visual>
+
+  <worldbody>
+    <light cutoff="100" diffuse=".6 .6 .6" dir="0 0 -1" directional="true" exponent="1" pos="0 0 4.0" specular=".1 .1 .1"/>
+
+    <!-- Apply the grass material to the floor -->
+    <geom name="floor" pos="0 0 0" size="40 40 0.1" type="plane" material="mat_grass" conaffinity="1" condim="3"/>
+
+    <!-- Rodent body definition remains the same -->
+    <body name="torso" pos="0 0 0.2">
+      <camera name="track" mode="trackcom" pos="0 -1.5 0.5" xyaxes="1 0 0 0 0.7 1"/>
+      <joint type="free" name="root"/>
+      <geom name="torso_geom" pos="0 0 0" size="0.12 0.06 0.05" type="ellipsoid" rgba="0.45 0.35 0.3 1"/>
+      <geom name="stomach_geom" pos="-0.04 0 0" size="0.08 0.07 0.05" type="ellipsoid" rgba="0.45 0.35 0.3 1"/>
+      <body name="head" pos="0.12 0 0.02">
+        <joint name="neck" type="ball" pos="0 0 0" range="0 25"/>
+        <geom name="head_geom" pos="0.03 0 0" size="0.05 0.04 0.035" type="ellipsoid" rgba="0.5 0.4 0.35 1"/>
+        <geom name="snout_geom" pos="0.08 0 -0.01" size="0.025 0.025 0.02" type="ellipsoid" rgba="0.9 0.7 0.7 1"/>
+        <geom name="ear_left" pos="0.01 0.03 0.03" size="0.015" type="sphere" rgba="0.9 0.7 0.7 1"/>
+        <geom name="ear_right" pos="0.01 -0.03 0.03" size="0.015" type="sphere" rgba="0.9 0.7 0.7 1"/>
+      </body>
+      <body name="fl_leg_base" pos="0.08 0.05 0">
+        <joint name="hip_fl" type="hinge" pos="0 0 0" axis="0 1 0" range="-45 45"/>
+        <geom fromto="0 0 0 0 0 -0.06" name="fl_thigh" size="0.025" type="capsule" rgba="0.45 0.35 0.3 1"/>
+        <body pos="0 0 -0.06">
+          <joint name="knee_fl" type="hinge" pos="0 0 0" axis="0 -1 0" range="-90 30"/>
+          <geom fromto="0 0 0 0 0 -0.07" name="fl_shin" size="0.02" type="capsule" rgba="0.45 0.35 0.3 1"/>
+        </body>
+      </body>
+      <body name="fr_leg_base" pos="0.08 -0.05 0">
+        <joint name="hip_fr" type="hinge" pos="0 0 0" axis="0 1 0" range="-45 45"/>
+        <geom fromto="0 0 0 0 0 -0.06" name="fr_thigh" size="0.025" type="capsule" rgba="0.45 0.35 0.3 1"/>
+        <body pos="0 0 -0.06">
+          <joint name="knee_fr" type="hinge" pos="0 0 0" axis="0 -1 0" range="-90 30"/>
+          <geom fromto="0 0 0 0 0 -0.07" name="fr_shin" size="0.02" type="capsule" rgba="0.45 0.35 0.3 1"/>
+        </body>
+      </body>
+      <body name="bl_leg_base" pos="-0.08 0.06 0">
+        <joint name="hip_bl" type="hinge" pos="0 0 0" axis="0 1 0" range="-45 45"/>
+        <geom fromto="0 0 0 0 0 -0.07" name="bl_thigh" size="0.03" type="capsule" rgba="0.45 0.35 0.3 1"/>
+        <body pos="0 0 -0.07">
+          <joint name="knee_bl" type="hinge" pos="0 0 0" axis="0 -1 0" range="-90 30"/>
+          <geom fromto="0 0 0 0 0 -0.08" name="bl_shin" size="0.025" type="capsule" rgba="0.45 0.35 0.3 1"/>
+        </body>
+      </body>
+      <body name="br_leg_base" pos="-0.08 -0.06 0">
+        <joint name="hip_br" type="hinge" pos="0 0 0" axis="0 1 0" range="-45 45"/>
+        <geom fromto="0 0 0 0 0 -0.07" name="br_thigh" size="0.03" type="capsule" rgba="0.45 0.35 0.3 1"/>
+        <body pos="0 0 -0.07">
+          <joint name="knee_br" type="hinge" pos="0 0 0" axis="0 -1 0" range="-90 30"/>
+          <geom fromto="0 0 0 0 0 -0.08" name="br_shin" size="0.025" type="capsule" rgba="0.45 0.35 0.3 1"/>
+        </body>
+      </body>
+      <body name="tail1" pos="-0.12 0 0.03">
+        <joint type="ball" range="0 5"/>
+        <geom fromto="0 0 0 -0.05 0 0" size="0.015" type="capsule" rgba="0.45 0.35 0.3 1"/>
+        <body name="tail2" pos="-0.05 0 0">
+          <joint type="ball" range="0 5"/>
+          <geom fromto="0 0 0 -0.05 0 0" size="0.012" type="capsule" rgba="0.45 0.35 0.3 1"/>
+          <body name="tail3" pos="-0.05 0 0">
+            <joint type="ball" range="0 5"/>
+            <geom fromto="0 0 0 -0.05 0 0" size="0.009" type="capsule" rgba="0.45 0.35 0.3 1"/>
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+
+  <actuator>
+    <motor joint="hip_fl" name="m_hip_fl" gear="10"/>
+    <motor joint="knee_fl" name="m_knee_fl" gear="10"/>
+    <motor joint="hip_fr" name="m_hip_fr" gear="10"/>
+    <motor joint="knee_fr" name="m_knee_fr" gear="10"/>
+    <motor joint="hip_bl" name="m_hip_bl" gear="10"/>
+    <motor joint="knee_bl" name="m_knee_bl" gear="10"/>
+    <motor joint="hip_br" name="m_hip_br" gear="10"/>
+    <motor joint="knee_br" name="m_knee_br" gear="10"/>
+  </actuator>
+</mujoco>

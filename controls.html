@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rodent SNN Control</title>
+    <!-- Include Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Fallback Styles (if Tailwind fails) */
+        body {
+            font-family: 'Inter', sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+            background-color: #f1f5f9; /* slate-100 */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 1rem;
+            color: #1e293b; /* slate-800 */
+        }
+        .header-fallback {
+            background: linear-gradient(to right, #334155, #0f172a); /* slate-700 to slate-900 */
+            color: white;
+            padding: 1.5rem;
+            border-top-left-radius: 0.75rem;
+            border-top-right-radius: 0.75rem;
+            text-align: center;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -2px rgba(0,0,0,0.1);
+            margin-bottom: 0;
+        }
+        .card-fallback {
+            background-color: white;
+            padding: 2rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -4px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 42rem; /* max-w-2xl */
+            text-align: center;
+            border-top-left-radius: 0;
+             border-top-right-radius: 0;
+        }
+        button {
+            padding: 0.6rem 1.2rem;
+            margin: 0.5rem;
+            border-radius: 0.5rem;
+            color: white;
+            font-weight: 600;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -2px rgba(0,0,0,0.1);
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+        }
+        button:hover {
+             transform: translateY(-2px);
+             box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -4px rgba(0,0,0,0.1);
+        }
+        .btn-green-fb { background-color: #10b981; } /* emerald-500 */
+        .btn-red-fb { background-color: #f43f5e; } /* rose-500 */
+        .btn-blue-fb { background-color: #0ea5e9; } /* sky-500 */
+        .btn-yellow-fb { background-color: #f59e0b; } /* amber-500 */
+        .status-fallback { margin-top: 1.5rem; padding: 0.75rem; border-radius: 0.5rem; background-color: #e0f2fe; color: #0c4a6e; } /* sky-100 / sky-800 */
+        .hidden { display: none; }
+
+        /* Tailwind Enhancements (will apply if CDN loads) */
+        @tailwind base;
+        @tailwind components;
+        @tailwind utilities;
+
+        @layer components {
+            .btn-fancy {
+                @apply px-5 py-2.5 m-2 rounded-lg text-sm font-semibold shadow-md focus:outline-none focus:ring-2 focus:ring-offset-2 transition-all duration-200 ease-in-out;
+                /* Hover animation */
+                @apply transform hover:-translate-y-1 hover:shadow-xl hover:brightness-110;
+                 /* Active state */
+                @apply active:translate-y-0 active:shadow-md active:brightness-90;
+            }
+            .btn-fancy-green { @apply bg-gradient-to-br from-emerald-500 to-teal-600 text-white focus:ring-emerald-400; }
+            .btn-fancy-blue { @apply bg-gradient-to-br from-sky-500 to-indigo-600 text-white focus:ring-sky-400; }
+            .btn-fancy-red { @apply bg-gradient-to-br from-rose-500 to-pink-600 text-white focus:ring-rose-400; }
+            .btn-fancy-yellow { @apply bg-gradient-to-br from-amber-500 to-orange-600 text-white focus:ring-amber-400; }
+            .status-box { @apply mt-6 p-3 rounded-lg text-sm font-medium transition-all duration-300 ease-in-out max-h-0 opacity-0 overflow-hidden; }
+            .status-box.show { @apply max-h-20 opacity-100; }
+            .status-info { @apply bg-sky-100 text-sky-800; }
+            .status-success { @apply bg-emerald-100 text-emerald-800; }
+            .status-error { @apply bg-rose-100 text-rose-800; }
+        }
+    </style>
+</head>
+<body class="bg-slate-100 flex flex-col items-center justify-center min-h-screen p-4">
+
+    <!-- Main Container -->
+    <div class="w-full max-w-2xl mx-auto">
+
+        <!-- Header Card -->
+        <div class="header-fallback md:header"> <!-- Use fallback class and Tailwind class -->
+            <h1 class="text-xl sm:text-2xl font-bold mb-2 leading-tight">Virtual Rodent Simulation Control</h1>
+            <p class="text-xs sm:text-sm text-slate-300 mb-4 px-4">
+                Integration and Closed-Loop Simulation of Whole-Brain Spiking Neural Networks
+                with a Rodent Musculoskeletal Model...
+            </p>
+            <div class="text-xs text-slate-400">
+                <p><span class="font-semibold">Team Members:</span></p>
+                <p>Ponguru Aasrith Sairam (AIML)</p>
+                <p>Vengada Krishnan S (CSE - IOT)</p>
+                <p>Sandeep V (CSE)</p>
+            </div>
+        </div>
+
+        <!-- Control Card -->
+        <div class="card-fallback md:card rounded-t-none"> <!-- Use fallback class and Tailwind class -->
+            <!-- Locomotion Controls -->
+            <div class="mb-8 text-center">
+                <h2 class="text-lg font-semibold mb-3 text-gray-700">Locomotion</h2>
+                <div class="flex flex-wrap justify-center items-center">
+                    <button class="btn-fancy btn-fancy-green btn-green-fb" onclick="sendCommand('walk', 1.0)">
+                         Walk Forward
+                    </button>
+                    <button class="btn-fancy btn-fancy-red btn-red-fb" onclick="sendCommand('stop')">
+                         Stop All
+                    </button>
+                    <button class="btn-fancy btn-fancy-blue btn-blue-fb" onclick="sendCommand('turn_left')">
+                         Turn Left
+                    </button>
+                    <button class="btn-fancy btn-fancy-blue btn-blue-fb" onclick="sendCommand('turn_right')">
+                         Turn Right
+                    </button>
+                </div>
+            </div>
+
+            <!-- Individual Step Controls -->
+            <div class="text-center">
+                <h2 class="text-lg font-semibold mb-3 text-gray-700">Individual Steps (Gait Debug)</h2>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    <button class="btn-fancy btn-fancy-yellow btn-yellow-fb" onclick="sendCommand('step_fl')">Step FL</button>
+                    <button class="btn-fancy btn-fancy-yellow btn-yellow-fb" onclick="sendCommand('step_fr')">Step FR</button>
+                    <button class="btn-fancy btn-fancy-yellow btn-yellow-fb" onclick="sendCommand('step_bl')">Step BL</button>
+                    <button class="btn-fancy btn-fancy-yellow btn-yellow-fb" onclick="sendCommand('step_br')">Step BR</button>
+                </div>
+            </div>
+
+            <!-- Status Message Area -->
+            <div id="status" class="status-fallback md:status-box">Status message appears here.</div>
+        </div>
+    </div>
+
+    <script>
+        const statusDiv = document.getElementById('status');
+        let statusTimeout;
+
+        async function sendCommand(command, value = null) {
+            const payload = { command };
+            if (value !== null) { payload.value = value; }
+            if (statusTimeout) clearTimeout(statusTimeout);
+
+            try {
+                // Show status - sending
+                statusDiv.textContent = `Sending: ${command}...`;
+                statusDiv.className = 'status-fallback md:status-box status-info show'; // Use fallback and Tailwind classes
+
+                const response = await fetch('/command', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload),
+                });
+                if (!response.ok) { throw new Error(`HTTP error! status: ${response.status}`); }
+
+                const result = await response.json();
+                console.log('Success:', result);
+                // Show status - success
+                statusDiv.textContent = `Command Sent: ${command}`;
+                statusDiv.className = 'status-fallback md:status-box status-success show';
+
+            } catch (error) {
+                console.error('Error sending command:', error);
+                // Show status - error
+                statusDiv.textContent = `Error sending ${command}: ${error.message}`;
+                statusDiv.className = 'status-fallback md:status-box status-error show';
+            } finally {
+                 // Hide status message after 2 seconds
+                 statusTimeout = setTimeout(() => {
+                    statusDiv.className = 'status-fallback md:status-box'; // Hide by removing 'show'
+                 }, 2000);
+            }
+        }
+    </script>
+
+</body>
+</html>
+
